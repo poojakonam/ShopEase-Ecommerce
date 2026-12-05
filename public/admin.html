@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>ShopEase Admin Panel</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="order.html">My Orders</a>
+            <a href="register.html">Register</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="admin-section">
+            <h2>Add New Product</h2>
+
+            <form id="product-form">
+                <input type="text" id="name" placeholder="Product Name" required>
+
+                <input type="number" id="price" placeholder="Product Price" min="1" required>
+
+                <input type="url" id="image" placeholder="Product Image URL">
+
+                <input type="number" id="quantity" placeholder="Quantity" min="0" required>
+
+                <button type="submit">Add Product</button>
+            </form>
+
+            <p id="message"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 ShopEase. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        const form = document.getElementById("product-form");
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const product = {
+                name: document.getElementById("name").value.trim(),
+                price: Number(document.getElementById("price").value),
+                image: document.getElementById("image").value.trim(),
+                quantity: Number(document.getElementById("quantity").value)
+            };
+
+            const message = document.getElementById("message");
+
+            try {
+                const response = await fetch("/api/products", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(product)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Product could not be added");
+                }
+
+                message.textContent = "Product added successfully!";
+                message.style.color = "green";
+
+                form.reset();
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.style.color = "red";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
